@@ -1207,3 +1207,14 @@ html.red .cg-th img, html.red .cg-th svg { filter: grayscale(1) sepia(1) saturat
 .log-acts .log-save:disabled { opacity: .6; cursor: default; }
 html.red .cg-sync[data-k="ok"] svg { color: var(--accent); }
 html.red .cs-state[data-k="ok"] .cs-dot { background: var(--accent); box-shadow: none; }
+
+/* ---------- "Updated vX → vY" notice after an automatic update (v4.02) ---------- */
+.upd-toast {
+  position: fixed; z-index: 60; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 34px); transform: translateX(-50%);
+  background: var(--card); color: var(--text); border: 1px solid var(--accent); border-radius: 999px;
+  padding: 8px 16px; font-size: 13px; font-weight: 600; letter-spacing: .02em; white-space: nowrap;
+  box-shadow: 0 10px 30px rgba(0,0,0,.45); pointer-events: none; animation: upd-in .35s ease-out;
+  transition: opacity .5s ease, transform .5s ease;
+}
+.upd-toast.out { opacity: 0; transform: translate(-50%, 8px); }
+@keyframes upd-in { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }

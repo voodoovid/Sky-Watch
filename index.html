@@ -15,17 +15,32 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="style.css?v=4.01">
+<link rel="stylesheet" href="style.css?v=4.02">
 <script>
   // Seasonal skins, automatic from the device date: Halloween all of October, Christmas Dec 1-25, New Year Dec 26-31,
   // and the normal skin the rest of the year. Options > Holiday skins can turn them all off (always the normal skin).
   // ?season=halloween|christmas|newyear|normal forces one for previewing.
   (function () {
+    // When the current holiday season ends, or (outside a season) when the next one ends.
+    function holidayEnd(d) {
+      var y = d.getFullYear(), m = d.getMonth();
+      return (m <= 9 ? new Date(y, 10, 1) : new Date(y + 1, 0, 1)).getTime();
+    }
+    window.holidayEnd = holidayEnd;
     function season() {
       var q = location.search.match(/[?&]season=(halloween|christmas|newyear|normal)/);
       if (q) return q[1];
-      try { if (JSON.parse(localStorage.getItem('holiday')) === false) return 'normal'; } catch (e) {}   // Options > Holiday skins: Off
       var d = new Date(), m = d.getMonth();
+      // Options > Holiday skins: Off lasts only until the holiday season it was turned off for ends (Nov 1 after
+      // Halloween, Jan 1 after Christmas / New Year); then the switch turns itself back on.
+      try {
+        if (JSON.parse(localStorage.getItem('holiday')) === false) {
+          var until = +localStorage.getItem('holidayOffUntil') || 0;
+          if (!until) { until = holidayEnd(d); localStorage.setItem('holidayOffUntil', String(until)); }
+          if (d.getTime() < until) return 'normal';
+          localStorage.removeItem('holiday'); localStorage.removeItem('holidayOffUntil');
+        }
+      } catch (e) {}
       if (m === 9) return 'halloween';
       if (m === 11) return d.getDate() <= 25 ? 'christmas' : 'newyear';
       return 'normal';
@@ -33,15 +48,16 @@
     var s = season(), c = document.documentElement.classList;
     if (s === 'halloween') {
       c.add('hw');
-      document.write('<link rel="stylesheet" href="halloween.css?v=4.01"><script src="halloween.js?v=4.01"><\/script><script src="spider.js?v=4.01"><\/script>');
+      document.write('<link rel="stylesheet" href="halloween.css?v=4.02"><script src="halloween.js?v=4.02"><\/script><script src="spider.js?v=4.02"><\/script>');
     } else if (s === 'christmas' || s === 'newyear') {
       c.add('xm'); if (s === 'newyear') c.add('ny');
-      document.write('<link rel="stylesheet" href="christmas.css?v=4.01"><script src="christmas.js?v=4.01"><\/script><script src="gingerbread.js?v=4.01"><\/script>');
+      document.write('<link rel="stylesheet" href="christmas.css?v=4.02"><script src="christmas.js?v=4.02"><\/script><script src="gingerbread.js?v=4.02"><\/script>');
     }
     // An app left open across a season change (Oct 1, Nov 1, Dec 1, Dec 26, Jan 1) switches skin when it is next opened.
-    document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible' && season() !== s && !/[?&]season=/.test(location.search)) location.reload();
-    });
+    // Also checked every minute, so an app left open on screen over midnight changes skin too.
+    function recheck() { if (season() !== s && !/[?&]season=/.test(location.search)) location.reload(); }
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') recheck(); });
+    setInterval(function () { if (document.visibilityState === 'visible') recheck(); }, 60000);
   })();
 </script>
 <script>
@@ -167,8 +183,8 @@
 </dialog>
 
 <script src="astronomy.browser.min.js"></script>
-<script src="guide.js?v=4.01"></script>
-<script src="app.js?v=4.01"></script>
-<script src="ant.js?v=4.01"></script>
+<script src="guide.js?v=4.02"></script>
+<script src="app.js?v=4.02"></script>
+<script src="ant.js?v=4.02"></script>
 </body>
 </html>

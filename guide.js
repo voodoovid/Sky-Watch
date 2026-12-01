@@ -295,7 +295,8 @@ window.SKY_GUIDE = (() => {
       </tbody>
     </table>
     ${co('note', 'How far to trust a forecast', 'Forecasts get less certain the further ahead they look, so read tomorrow and the night after as a trend. Models can all be wrong together, especially for scattered cloud and passing showers. Use the verdict as a strong guide, and look at the sky and the radar before a long session.')}
-    <p>SkyWatch checks for a newer version of itself every time you open it, and updates automatically.</p>`)}
+    <p>SkyWatch checks for a newer version of itself every time you open it or come back to it, and every 15 minutes while it is open. It updates automatically and shows a short <i>Updated</i> notice with the new version number.</p>
+    <p><b>Holiday skins</b> (the switch beside the User Guide button in Options) dress SkyWatch up for Halloween in October and for Christmas and New Year in December. Tap Santa for a HO HO HO, or the snowman for a purr. Turning the switch off lasts only until that holiday season ends; then it turns itself back on for the next one.</p>`)}
 
   ${chapter('g-tips', `
     <table class="g-tbl">

@@ -66,12 +66,25 @@
     el.classList.remove('xm-pop'); void el.offsetWidth; el.classList.add('xm-pop');
   }
 
+  /* ---------- Santa's HO HO HO ---------- */
+  // Santa laughs when tapped: a speech bubble pops up three HOs in time with the sound, and his belly shakes.
+  var ho = new Audio('santa-hohoho.mp3?v=4.02'); ho.preload = 'auto';   // pre-loaded so the laugh starts instantly
+  function playHo(el) {
+    try { ho.currentTime = 0; var pr = ho.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (err) { /* no audio: stay silent */ }
+    var b = el.querySelector('.xm-ho');
+    el.classList.remove('xm-laugh'); void el.offsetWidth; el.classList.add('xm-laugh');
+    b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
+    clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('xm-laugh'); b.classList.remove('on'); }, 2000);
+  }
+
   /* ---------- bubble lights ---------- */
   // A string of 1960s bubble lights standing on a cord just under the header. Count follows the screen width.
   function lights(box) {
     var n = Math.max(8, Math.floor(box.clientWidth / 34)), s = '';
     for (var i = 0; i < n; i++) {
-      s += '<i class="bl c' + (i % 5) + '" style="--d:' + (((i * 37) % 23) / 10).toFixed(1) + 's"><b></b><b></b><b></b></i>';
+      // --tw / --td: each light twinkles on its own slightly different beat, so they never flash in step
+      s += '<i class="bl c' + (i % 5) + '" style="--d:' + (((i * 37) % 23) / 10).toFixed(1) + 's;--tw:' + (2.6 + ((i * 53) % 29) / 10).toFixed(1) +
+        's;--td:-' + (((i * 71) % 47) / 10).toFixed(1) + 's"><b></b><b></b><b></b></i>';
     }
     box.innerHTML = s;
   }
@@ -128,8 +141,9 @@
     d.id = 'xm-decor';
     d.innerHTML =
       (NY ? fall('conf', 26) + twinkles(9) : fall('flake', 26)) +
-      '<i class="xm-santa" aria-hidden="true">' + SANTA + '</i>' +
-      '<i class="xm-snowman" role="button" tabindex="0" aria-label="Play Pancake\'s purr">' + SNOWMAN + '</i>';
+      '<i class="xm-santa" role="button" tabindex="0" aria-label="Santa says HO HO HO" title="Tap Santa">' + SANTA +
+        '<b class="xm-ho" aria-hidden="true"><span>HO</span> <span>HO</span> <span>HO!</span></b></i>' +
+      '<i class="xm-snowman" role="button" tabindex="0" aria-label="Play Pancake\'s purr" title="Tap the snowman">' + SNOWMAN + '</i>';
     document.body.appendChild(d);
     var sm = d.querySelector('.xm-snowman');
     var go = function (e) {
@@ -138,6 +152,13 @@
     };
     sm.addEventListener('click', go);
     sm.addEventListener('keydown', go);
+    var sa = d.querySelector('.xm-santa');
+    var goHo = function (e) {
+      if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault(); playHo(sa);
+    };
+    sa.addEventListener('click', goHo);
+    sa.addEventListener('keydown', goHo);
     h.classList.add('xm-ready');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();

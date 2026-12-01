@@ -3,7 +3,7 @@
    Weather: Open-Meteo (GFS, ECMWF, GEM, ICON + ensembles), MET Norway, 7Timer!.
    Astronomy: Astronomy Engine (bundled, MIT) — all sky math runs in the browser. */
 
-const VERSION = 'v4.01';
+const VERSION = 'v4.02';
 const LIGHT = window.matchMedia('(prefers-color-scheme: light)');
 const A = window.Astronomy;
 const $ = (s) => document.querySelector(s);
@@ -3178,10 +3178,24 @@ function checkUpdate() {
       if (!j || !j.v || j.v === VERSION) return;
       let tried = null; try { tried = sessionStorage.getItem('updTried'); } catch (e) { /* ignore */ }
       if (tried === j.v) return; // already tried this version this session; don't loop if the CDN is still catching up
-      try { sessionStorage.setItem('updTried', j.v); } catch (e) { /* ignore */ }
+      try { sessionStorage.setItem('updTried', j.v); localStorage.setItem('updFrom', JSON.stringify(VERSION)); } catch (e) { /* ignore */ }
       location.replace(location.pathname + '?u=' + encodeURIComponent(j.v) + '-' + Date.now());
     })
     .catch(() => { /* offline: keep running the current version */ });
+}
+
+/* After an automatic update, say so briefly (e.g. "Updated v4.01 → v4.02"). */
+function showUpdated() {
+  const from = store.get('updFrom', null);
+  if (!from) return;
+  try { localStorage.removeItem('updFrom'); } catch (e) { /* ignore */ }
+  if (from === VERSION) return;
+  const t = document.createElement('div');
+  t.className = 'upd-toast'; t.setAttribute('role', 'status');
+  t.textContent = `Updated ${from} → ${VERSION}`;
+  document.body.appendChild(t);
+  setTimeout(() => t.classList.add('out'), 3200);
+  setTimeout(() => t.remove(), 3800);
 }
 
 /* Redraw the Moon path against the live clock (the Time Machine drives it itself while it is in use). */
@@ -3195,6 +3209,8 @@ function init() {
   $('#ver').textContent = VERSION; $('#verTop').textContent = VERSION;
   watchTiles();
   checkUpdate();
+  setInterval(() => { if (document.visibilityState === 'visible') checkUpdate(); }, 15 * 60 * 1000);   // and every 15 min while open
+  showUpdated();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checkUpdate(); refreshPath(); } });
   window.addEventListener('pageshow', (e) => { if (e.persisted) checkUpdate(); });
   applyRed(); applyUnits(); applyNight(); syncHome(); applyMinAlt(); renderSpots();
@@ -3219,6 +3235,8 @@ function init() {
   $('#sheetGuide').addEventListener('click', () => { if (guideAct) guideAct(); });
   $('#holidayChk').addEventListener('change', (e) => {
     store.set('holiday', e.target.checked);
+    // Off only lasts until the current (or next) holiday season ends; index.html then turns it back on.
+    try { if (e.target.checked) localStorage.removeItem('holidayOffUntil'); else localStorage.setItem('holidayOffUntil', String(window.holidayEnd(new Date()))); } catch (err) { /* ignore */ }
     location.replace(location.pathname);   // skins load at start-up, so restart (this also drops any ?season= preview)
   });
   wireDial();
