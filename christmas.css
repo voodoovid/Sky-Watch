@@ -194,7 +194,7 @@ html.light .xm-tw { background: #d9a21f; }
 }
 .xm-santa::after { content: ''; position: absolute; inset: -10px; }
 .xm-santa svg { transform-origin: 50% 100%; }
-.xm-santa.xm-laugh svg { animation: xm-chuckle 1.5s ease-in-out; }
+.xm-santa.xm-laugh svg { animation: xm-chuckle 2.6s ease-in-out; }
 @keyframes xm-chuckle {
   0%, 100% { transform: translateY(0) scale(1, 1); }
   6%, 30%, 54% { transform: translateY(-3px) scale(1.04, .97); }
@@ -211,8 +211,8 @@ html.light .xm-tw { background: #d9a21f; }
 #xm-decor .xm-ho.on { opacity: 1; transform: none; }
 #xm-decor .xm-ho span { display: inline-block; opacity: 0; }
 #xm-decor .xm-ho.on span { animation: xm-hopop .3s ease-out forwards; }
-#xm-decor .xm-ho.on span:nth-child(2) { animation-delay: .43s; }
-#xm-decor .xm-ho.on span:nth-child(3) { animation-delay: .84s; }
+#xm-decor .xm-ho.on span:nth-child(2) { animation-delay: .6s; }
+#xm-decor .xm-ho.on span:nth-child(3) { animation-delay: 1s; }
 @keyframes xm-hopop { 0% { opacity: 0; transform: translateY(5px) scale(.6); } 70% { opacity: 1; transform: translateY(-2px) scale(1.15); } 100% { opacity: 1; transform: none; } }
 html.ny #xm-decor .xm-ho { color: #1c2550; border-color: #f5c451; }
 .xm-santa svg, .xm-snowman svg { display: block; width: 100%; height: auto; overflow: visible; }

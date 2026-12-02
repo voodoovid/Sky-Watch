@@ -67,14 +67,14 @@
   }
 
   /* ---------- Santa's HO HO HO ---------- */
-  // Santa laughs when tapped: a speech bubble pops up three HOs in time with the sound, and his belly shakes.
-  var ho = new Audio('santa-hohoho.mp3?v=4.02'); ho.preload = 'auto';   // pre-loaded so the laugh starts instantly
+  // Santa laughs when tapped (FineVoice Santa recording): a speech bubble pops up three HOs in time with the sound, and his belly shakes.
+  var ho = new Audio('santa-hohoho.mp3?v=4.03'); ho.preload = 'auto';   // pre-loaded so the laugh starts instantly
   function playHo(el) {
     try { ho.currentTime = 0; var pr = ho.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (err) { /* no audio: stay silent */ }
     var b = el.querySelector('.xm-ho');
     el.classList.remove('xm-laugh'); void el.offsetWidth; el.classList.add('xm-laugh');
     b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
-    clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('xm-laugh'); b.classList.remove('on'); }, 2000);
+    clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('xm-laugh'); b.classList.remove('on'); }, 2900);
   }
 
   /* ---------- bubble lights ---------- */
