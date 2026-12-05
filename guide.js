@@ -22,7 +22,7 @@ window.SKY_GUIDE = (() => {
   ];
 
   /* A chapter number in the text becomes a button that jumps to that chapter (wire() handles data-g). */
-  const xr = (n) => `<button type="button" class="g-x" data-g="${CHAPTERS[n - 1][0]}">chapter ${n}</button>`;
+  const xr = (n) => `<button type="button" class="g-x" data-g="${CHAPTERS[n - 1][0]}" title="Jump to chapter ${n}">chapter ${n}</button>`;
   const chapter = (id, body) => {
     const i = CHAPTERS.findIndex((c) => c[0] === id);
     return `<section class="g-ch" id="${id}" data-title="${CHAPTERS[i][1]}" data-n="${i + 1}">
@@ -76,12 +76,12 @@ window.SKY_GUIDE = (() => {
     <p class="g-ver">Version ${ver || ''}</p>
   </header>
 
-  <div class="g-bar" id="gBar"><span class="g-bar-t" id="gBarT">Quick start</span><button type="button" class="g-bar-b" data-g="g-nav">Contents</button></div>
+  <div class="g-bar" id="gBar"><span class="g-bar-t" id="gBarT">Quick start</span><button type="button" class="g-bar-b" data-g="g-nav" title="Back to the guide’s contents">Contents</button></div>
 
   <div class="g-wrap">
     <nav class="g-nav" id="g-nav" aria-label="Guide contents">
       <p class="g-nav-h">Contents</p>
-      <ol>${CHAPTERS.map(([id, t], i) => `<li><button type="button" data-g="${id}" data-nav="${id}"><span>${i + 1}</span>${t}</button></li>`).join('')}</ol>
+      <ol>${CHAPTERS.map(([id, t], i) => `<li><button type="button" data-g="${id}" data-nav="${id}" title="Jump to ${t}"><span>${i + 1}</span>${t}</button></li>`).join('')}</ol>
     </nav>
 
     <div class="g-main">

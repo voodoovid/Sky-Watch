@@ -3,7 +3,7 @@
    Weather: Open-Meteo (GFS, ECMWF, GEM, ICON + ensembles), MET Norway, 7Timer!.
    Astronomy: Astronomy Engine (bundled, MIT) — all sky math runs in the browser. */
 
-const VERSION = 'v4.03';
+const VERSION = 'v4.04';
 const LIGHT = window.matchMedia('(prefers-color-scheme: light)');
 const A = window.Astronomy;
 const $ = (s) => document.querySelector(s);
@@ -1343,7 +1343,7 @@ function renderForecast(hours) {
   const row = (label, fn) => `<div class="fc-l">${label}</div>` + hours.map(fn).join('');
   const tint = (v, col, k) => (isNum(v) ? `background:color-mix(in srgb, var(${col}) ${Math.round(v * k)}%, transparent)` : '');
 
-  let html = '<div class="fc-l"></div>' + hours.map((h, i) => `<button type="button" class="fc-c fc-h" data-i="${i}">${esc(fmtHour(h.d).replace(/\s?([AP])\.?M\.?/i, (m, p) => p.toLowerCase()))}<small>${SKY_SHORT[h.sky.k]}</small></button>`).join('');
+  let html = '<div class="fc-l"></div>' + hours.map((h, i) => `<button type="button" class="fc-c fc-h" data-i="${i}" title="Open the details for this hour">${esc(fmtHour(h.d).replace(/\s?([AP])\.?M\.?/i, (m, p) => p.toLowerCase()))}<small>${SKY_SHORT[h.sky.k]}</small></button>`).join('');
   // Rating, then precip and cloud (large), the sky chart, temp, dew, wind, seeing, transparency.
   html += row('Rating', (h, i) => `<div class="fc-c rate ${h.rating.k}" data-i="${i}" title="${h.rating.score == null ? 'Daylight' : 'Score ' + h.rating.score + '/100'}">${RATE_TXT[h.rating.k]}</div>`);
   const ico = (svg, name, col) => `<span class="big-l ico" title="${name}" style="color:var(${col})"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg><span class="ico-t">${name}</span><span class="ico-pct">%</span></span>`;
@@ -1522,6 +1522,7 @@ let guideAct = null;
 function setSheetLink(label, fn) {
   const b = $('#sheetGuide');
   b.textContent = label; b.setAttribute('aria-label', label.replace('‹ ', 'Back to '));
+  b.title = label.startsWith('‹') ? label.replace('‹ ', 'Back to ') : `Open the ${label}`;
   b.hidden = false; guideAct = fn;
 }
 
@@ -1530,6 +1531,7 @@ function showSheet(title, body, sub = '', wide = false, locked = false, copy = '
   const cb = $('#sheetCopy');
   cb.hidden = !copy; cb.textContent = 'Copy'; cb.classList.remove('done');
   cb.setAttribute('aria-label', copy ? `Copy ${copy}` : 'Copy');
+  cb.title = copy ? `Copy “${copy}” to paste into the Seestar app search` : 'Copy';
   $('#sheetHoliday').hidden = true; // only Options shows the holiday skin switch (see setHolidaySwitch)
   $('#sheetGuide').hidden = true; // only Options and the User Guide show this button (see setSheetLink)
   $('#sheetLog').hidden = true; // only target, planet and comet pop-ups show the photo log (see setLogHead)
@@ -1699,7 +1701,7 @@ function renderPath(N, lat, now) {
 }
 
 function renderPlanets(list) {
-  $('#planets').innerHTML = list.length ? list.map((p, i) => `<button type="button" class="row tgt" data-p="${i}">
+  $('#planets').innerHTML = list.length ? list.map((p, i) => `<button type="button" class="row tgt" data-p="${i}" title="Open ${p.name}: sky path, timing and Seestar tips">
     <div class="nm"><span class="t1"><b>${p.name}</b><span class="tag">mag ${p.mag.toFixed(1)}</span></span>
     <span class="sub2">${p.start ? `${MIN_ALT}°+ from ${esc(fmtTime(p.start))}` : `Stays below ${MIN_ALT}°${state.home ? ' in home sky' : ''}`}</span></div>
     <div class="r">${esc(fmtTime(p.d))}<span class="sub2">${Math.round(p.alt)}° ${compass(p.az)}</span></div></button>`).join('')
@@ -1864,12 +1866,29 @@ function renderTop(list, topIdx, now) {
     const moonTxt = o.moonSep == null ? 'Moon down' : `Moon <span class="n">${Math.round(o.moonSep)}°</span>`;
     const what = o.kind === 'comet' ? `Comet · mag <span class="n">≈${o.mag.toFixed(1)}</span>` : esc(o.type);
     const when = `${upNow || !g ? '' : `${esc(fmtTime(g.s))} `}<span class="to">To</span> ${esc(fmtTime(g ? g.e : o.end))}<span class="hr">${hrsLeft(o, now).toFixed(1)} h</span>`;
-    return `<button type="button" class="top-it" data-t="${i}">
-      <span class="th"><img src="${thumbLocal(o) || thumbUrl(o)}" data-r="${thumbUrl(o)}" alt="" loading="lazy" decoding="async" onload="this.parentNode.classList.add('ok')" onerror="thumbFb(this)"><i class="rk">${r + 1}</i></span>
+    return `<button type="button" class="top-it" data-t="${i}" title="Open ${esc(o.id)}: sky path, timing and Seestar tips">
+      <span class="th"><img src="${thumbLocal(o) || thumbUrl(o)}" data-r="${thumbUrl(o)}" alt="" decoding="async" onload="this.parentNode.classList.add('ok')" onerror="thumbFb(this)"><i class="rk">${r + 1}</i></span>
       <span class="tx"><span class="tn"><b>${esc(o.id)}</b>${esc(o.name)}</span><span class="ts">${what} · ${moonTxt}</span><span class="tw">${when}</span></span></button>`;
   }).join('') : `<p class="empty">No targets reach ${MIN_ALT}° in darkness.</p>`;
   $('#topTargets').scrollTop = 0;
   sizeTop();
+  warmHeroes(topIdx.map((i) => list[i]));
+}
+/* v4.04: pre-load the Top Ten's pop-up pictures in the background, so each pop-up opens with its image ready.
+   Same file the pop-up asks for (see heroSky); each one is fetched once per session. */
+const heroWarm = new Set();
+function warmHeroes(objs) {
+  const go = () => objs.forEach((o) => {
+    if (!o || o.kind !== 'dso') return;
+    const sz = parseSize((DSO_INFO[o.id] || [null, ''])[1]);
+    const want = ((sz ? sz[0] : 0) / 60) * 1.5, fov = Math.max(SEESTAR.w * 1.35, want);
+    let src = `heroes/${String(o.id).replace(/[^A-Za-z0-9]+/g, '_')}.jpg`;
+    if (Math.abs(fov - Math.max(SEESTAR_MODELS.s50.w * 1.35, want)) > 0.001) src = src.replace('heroes/', `heroes/${SEESTAR.id}/`);
+    if (heroWarm.has(src)) return;
+    heroWarm.add(src);
+    const im = new Image(); im.decoding = 'async'; im.src = src;
+  });
+  (window.requestIdleCallback || ((f) => setTimeout(f, 600)))(go);
 }
 
 /* Keep exactly three Top targets in view; the rest are reached by scrolling the card. */
@@ -1941,7 +1960,7 @@ function renderTargets(list, skipTop) {
       : `${esc(o.type)}${neb ? ' · LP filter' : ''}${o.moonSep == null ? '' : ' · ' + moonTxt}`;
     const when = upNow ? `To ${esc(fmtTime(g.e))}` : esc(fmtTime(g ? g.s : o.start));
     const sub2 = past ? `ended ${esc(fmtTime(o.end))}` : upNow ? `${hrsLeft(o, now).toFixed(1)} h` : `${o.startWhy === 'dark' ? 'at dark · ' : o.startWhy === 'dir' ? 'into view · ' : ''}${hrsLeft(o, now).toFixed(1)} h`;
-    return `<button type="button" class="row tgt${o.kind === 'comet' ? ' comet' : ''}${past ? ' past' : ''}" data-t="${i}"><div class="nm"><span class="t1"><b>${esc(o.id)}</b>${esc(o.name)}${o.kind === 'comet' ? '<span class="tag tag-comet">Comet</span>' : ''}</span><span class="sub2">${sub}</span></div>
+    return `<button type="button" class="row tgt${o.kind === 'comet' ? ' comet' : ''}${past ? ' past' : ''}" data-t="${i}" title="Open ${esc(o.id)}: sky path, timing and Seestar tips"><div class="nm"><span class="t1"><b>${esc(o.id)}</b>${esc(o.name)}${o.kind === 'comet' ? '<span class="tag tag-comet">Comet</span>' : ''}</span><span class="sub2">${sub}</span></div>
       <div class="r">${when}<span class="sub2">${sub2}</span></div></button>`;
   }).join('') : topIdx.length ? '<p class="empty">That’s everything for tonight — see Top Ten Targets.</p>' : `<p class="empty">${state.data && state.data.nights[state.night].darkLim == null ? 'No full darkness tonight here.' : `Nothing reaches ${MIN_ALT}° in darkness${state.home ? ` in your home sky (${esc(homeDesc())})` : ''} ${state.night === 0 ? 'tonight' : state.night === 1 ? 'tomorrow night' : 'that night'}.`}</p>`;
 }
@@ -2692,7 +2711,7 @@ function showCaught() {
        <div class="cg-head"><span>Object</span><span>Last caught</span></div>
        <ul class="cg-list">${rows}</ul>`
     : `<div class="cg-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg><p><b>Nothing caught yet.</b></p><p class="muted">Open any target, planet or comet and tap <b>Log photo</b> after you've photographed it. It will show up here.</p></div>`;
-  const foot = `<button type="button" class="cg-sync" id="cgSync" aria-label="Cloud sync settings">${CLOUD_SVG}<span class="cs-t"></span><span class="cs-go">Cloud sync ›</span></button>`;
+  const foot = `<button type="button" class="cg-sync" id="cgSync" aria-label="Cloud sync settings" title="Open the Cloud sync settings for the Caught log">${CLOUD_SVG}<span class="cs-t"></span><span class="cs-go">Cloud sync ›</span></button>`;
   showSheet('Caught', `<div class="caught">${body}${foot}</div>`, list.length ? 'Everything you’ve photographed, newest first' : '');
   setSyncUI();
   $('#cgSync').addEventListener('click', showSyncSetup);
@@ -2772,16 +2791,16 @@ function setHolidaySwitch(show) {
 function showOptions() {
   showSheet('Options', `<section class="opt" id="optModel">
       <h3 class="opt-h">Seestar model</h3>
-      <div class="night-seg theme-seg" role="group" aria-label="Seestar model">${Object.values(SEESTAR_MODELS).map((m) => `<button type="button" data-model="${m.id}" aria-pressed="${SEESTAR.id === m.id}">${m.short}</button>`).join('')}</div>
+      <div class="night-seg theme-seg" role="group" aria-label="Seestar model">${Object.values(SEESTAR_MODELS).map((m) => `<button type="button" data-model="${m.id}" aria-pressed="${SEESTAR.id === m.id}" title="Use the Seestar ${m.short} frame">${m.short}</button>`).join('')}</div>
       <p class="note opt-note" id="modelNote"></p>
     </section>
     <section class="opt" id="optUnits">
       <h3 class="opt-h">Units</h3>
-      <div class="night-seg theme-seg" role="group" aria-label="Units">${[['metric', '°C · km/h · mm'], ['imperial', '°F · mph · in']].map(([v, l]) => `<button type="button" data-units="${v}" aria-pressed="${state.units === v}">${l}</button>`).join('')}</div>
+      <div class="night-seg theme-seg" role="group" aria-label="Units">${[['metric', '°C · km/h · mm'], ['imperial', '°F · mph · in']].map(([v, l]) => `<button type="button" data-units="${v}" aria-pressed="${state.units === v}" title="Show ${v} units">${l}</button>`).join('')}</div>
     </section>
     <section class="opt" id="optTheme">
       <h3 class="opt-h">Appearance</h3>
-      <div class="night-seg theme-seg" role="group" aria-label="Appearance">${[['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(([v, l]) => `<button type="button" data-theme="${v}" aria-pressed="${state.theme === v}">${l}</button>`).join('')}</div>
+      <div class="night-seg theme-seg" role="group" aria-label="Appearance">${[['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(([v, l]) => `<button type="button" data-theme="${v}" aria-pressed="${state.theme === v}" title="${v === 'auto' ? 'Follow the device’s light or dark setting' : `Always use the ${v} look`}">${l}</button>`).join('')}</div>
       <p class="note opt-note">Auto follows your device. Red night mode still overrides this.</p>
     </section>
     <section class="opt" id="optHome">
@@ -2789,7 +2808,7 @@ function showOptions() {
       <p class="note opt-note">Tap wedges for the directions you can see. <b>Home</b> then only shows targets there.</p>
       <div class="wheel-wrap"></div>
       <p class="wheel-sum">Visible: <b class="wheel-desc"></b></p>
-      <div class="opt-btns"><button type="button" class="tbtn" data-act="all">All</button><button type="button" class="tbtn ghost" data-act="reset">Reset (NW → S)</button></div>
+      <div class="opt-btns"><button type="button" class="tbtn" data-act="all" title="Mark every direction as visible from home">All</button><button type="button" class="tbtn ghost" data-act="reset" title="Put the Home sky back to NW → S">Reset (NW → S)</button></div>
     <div id="optAlt" title="Targets, planets and comets only count while at least this high in darkness">
       <h3 class="opt-h">Min elevation</h3>
       <div class="alt-row">
