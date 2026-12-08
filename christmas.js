@@ -66,27 +66,15 @@
     el.classList.remove('xm-pop'); void el.offsetWidth; el.classList.add('xm-pop');
   }
 
-  /* ---------- Santa's message ---------- */
-  // Tapping Santa plays his full FineVoice recording (about 37 s). It opens and closes with "Ho ho ho", and each time the
-  // speech bubble pops three HOs in step and his belly shakes. Tapping him again while he's talking stops him.
-  var ho = new Audio('santa-full.mp3?v=4.05'); ho.preload = 'auto';   // pre-loaded so Santa starts instantly
-  var LAUGHS = [0.15, 34.3];                                           // seconds into the recording where "Ho ho ho" starts
-  function laugh(el) {
+  /* ---------- Santa's HO HO HO ---------- */
+  // Santa laughs when tapped (FineVoice Santa recording): a speech bubble pops up three HOs in time with the sound, and his belly shakes.
+  var ho = new Audio('santa-hohoho.mp3?v=4.03'); ho.preload = 'auto';   // pre-loaded so the laugh starts instantly
+  function playHo(el) {
+    try { ho.currentTime = 0; var pr = ho.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (err) { /* no audio: stay silent */ }
     var b = el.querySelector('.xm-ho');
     el.classList.remove('xm-laugh'); void el.offsetWidth; el.classList.add('xm-laugh');
     b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
     clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('xm-laugh'); b.classList.remove('on'); }, 2900);
-  }
-  function stopHo(el) {
-    try { ho.pause(); ho.currentTime = 0; } catch (err) {}
-    (el._lt || []).forEach(clearTimeout); el._lt = [];
-    clearTimeout(el._t); el.classList.remove('xm-laugh'); el.querySelector('.xm-ho').classList.remove('on');
-  }
-  function playHo(el) {
-    if (!ho.paused && !ho.ended) { stopHo(el); return; }               // second tap: Santa stops talking
-    stopHo(el);
-    try { var pr = ho.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (err) { /* no audio: stay silent */ }
-    el._lt = LAUGHS.map(function (t) { return setTimeout(function () { laugh(el); }, t * 1000); });
   }
 
   /* ---------- bubble lights ---------- */
@@ -153,7 +141,7 @@
     d.id = 'xm-decor';
     d.innerHTML =
       (NY ? fall('conf', 26) + twinkles(9) : fall('flake', 26)) +
-      '<i class="xm-santa" role="button" tabindex="0" aria-label="Play Santa\'s message" title="Tap Santa for his message (tap again to stop)">' + SANTA +
+      '<i class="xm-santa" role="button" tabindex="0" aria-label="Santa says HO HO HO" title="Tap Santa">' + SANTA +
         '<b class="xm-ho" aria-hidden="true"><span>HO</span> <span>HO</span> <span>HO!</span></b></i>' +
       '<i class="xm-snowman" role="button" tabindex="0" aria-label="Play Pancake\'s purr" title="Tap the snowman">' + SNOWMAN + '</i>';
     document.body.appendChild(d);
