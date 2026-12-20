@@ -3,7 +3,7 @@
    Weather: Open-Meteo (GFS, ECMWF, GEM, ICON + ensembles), MET Norway, 7Timer!.
    Astronomy: Astronomy Engine (bundled, MIT) — all sky math runs in the browser. */
 
-const VERSION = 'v4.04';
+const VERSION = 'v4.06';
 const LIGHT = window.matchMedia('(prefers-color-scheme: light)');
 const A = window.Astronomy;
 const $ = (s) => document.querySelector(s);
@@ -1532,7 +1532,8 @@ function showSheet(title, body, sub = '', wide = false, locked = false, copy = '
   cb.hidden = !copy; cb.textContent = 'Copy'; cb.classList.remove('done');
   cb.setAttribute('aria-label', copy ? `Copy ${copy}` : 'Copy');
   cb.title = copy ? `Copy “${copy}” to paste into the Seestar app search` : 'Copy';
-  $('#sheetHoliday').hidden = true; // only Options shows the holiday skin switch (see setHolidaySwitch)
+  $('#sheetHoliday').hidden = true; // only Options shows the holiday skin switch and skin picker (see setHolidaySwitch)
+  $('#skinSel').hidden = true;
   $('#sheetGuide').hidden = true; // only Options and the User Guide show this button (see setSheetLink)
   $('#sheetLog').hidden = true; // only target, planet and comet pop-ups show the photo log (see setLogHead)
   guideAct = null;
@@ -2783,10 +2784,15 @@ function holidaySkins() { return store.get('holiday', true) !== false; }
 
 /* Small on/off switch left of the User Guide button in Options (shown only there). Flipping it restarts the app, since skins load at start-up. */
 function setHolidaySwitch(show) {
-  const w = $('#sheetHoliday'), cb = $('#holidayChk');
-  w.hidden = !show;
+  const w = $('#sheetHoliday'), cb = $('#holidayChk'), sel = $('#skinSel');
+  w.hidden = !show; sel.hidden = !show;
   cb.checked = holidaySkins();
+  sel.value = skinPick();
 }
+
+/* Skin picker beside the Holiday switch: Auto (by date, obeys the switch) or any one skin, all year. Read by index.html at start-up. */
+const SKINS = ['auto', 'normal', 'halloween', 'christmas', 'newyear'];
+function skinPick() { const v = store.get('skin', 'auto'); return SKINS.includes(v) ? v : 'auto'; }
 
 function showOptions() {
   showSheet('Options', `<section class="opt" id="optModel">
@@ -3254,9 +3260,19 @@ function init() {
   $('#sheetGuide').addEventListener('click', () => { if (guideAct) guideAct(); });
   $('#holidayChk').addEventListener('change', (e) => {
     store.set('holiday', e.target.checked);
+    try { localStorage.removeItem('skin'); } catch (err) { /* ignore */ }   // the switch is for Auto: flipping it drops any hand-picked skin
     // Off only lasts until the current (or next) holiday season ends; index.html then turns it back on.
     try { if (e.target.checked) localStorage.removeItem('holidayOffUntil'); else localStorage.setItem('holidayOffUntil', String(window.holidayEnd(new Date()))); } catch (err) { /* ignore */ }
     location.replace(location.pathname);   // skins load at start-up, so restart (this also drops any ?season= preview)
+  });
+  $('#skinSel').addEventListener('change', (e) => {
+    const v = e.target.value;
+    try {
+      if (v === 'auto') localStorage.removeItem('skin'); else localStorage.setItem('skin', JSON.stringify(v));
+      // Picking a holiday skin also turns the Holiday switch back on, so the two never disagree.
+      if (v !== 'auto' && v !== 'normal') { localStorage.removeItem('holiday'); localStorage.removeItem('holidayOffUntil'); }
+    } catch (err) { /* ignore */ }
+    location.replace(location.pathname);   // skins load at start-up, so restart
   });
   wireDial();
   $('#tmRange').addEventListener('input', () => onTM());
