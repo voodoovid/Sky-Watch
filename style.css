@@ -566,7 +566,10 @@ html.red .wheel .wedge.on { fill: #3a0000; stroke: var(--accent); }
 /* Pop-up header: the User Guide / Options button sits at the right end of the title line, next to the close button. */
 .sh-t { flex: 1; }
 #sheetHoliday { margin-left: auto; }
-#sheetHoliday + #sheetGuide { margin-left: 0; }
+#sheetHoliday + #skinSel + #sheetGuide { margin-left: 0; }
+/* Skin picker: a small pill-shaped menu between the Holiday switch and the User Guide button. */
+.skin-sel { flex: none; margin: 0 .5em; padding: .25em .6em; height: auto; font: inherit; font-size: .78em; font-weight: 700; color: var(--accent); background: var(--card2); border: 1px solid var(--line2); border-radius: 999px; cursor: pointer; }
+.skin-sel[hidden] { display: none; }
 #sheetGuide { margin-left: auto; }
 /* Holiday skin switch: small iOS-style toggle beside the User Guide button. */
 .hol-sw { display: inline-flex; align-items: center; gap: 6px; flex: none; cursor: pointer; font-size: .78em; font-weight: 700; color: var(--muted); -webkit-user-select: none; user-select: none; }

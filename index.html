@@ -15,10 +15,11 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="style.css?v=4.04">
+<link rel="stylesheet" href="style.css?v=4.06">
 <script>
   // Seasonal skins, automatic from the device date: Halloween all of October, Christmas Dec 1-25, New Year Dec 26-31,
-  // and the normal skin the rest of the year. Options > Holiday skins can turn them all off (always the normal skin).
+  // and the normal skin the rest of the year. Options > Holiday skins can turn them all off (always the normal skin),
+  // and the skin picker beside that switch can wear any one skin all year (Auto = by date).
   // ?season=halloween|christmas|newyear|normal forces one for previewing.
   (function () {
     // When the current holiday season ends, or (outside a season) when the next one ends.
@@ -30,6 +31,9 @@
     function season() {
       var q = location.search.match(/[?&]season=(halloween|christmas|newyear|normal)/);
       if (q) return q[1];
+      // Options > Skin picker: a skin chosen by hand stays on, whatever the date, until the picker goes back to Auto.
+      try { var pick = JSON.parse(localStorage.getItem('skin'));
+        if (/^(halloween|christmas|newyear|normal)$/.test(pick)) return pick; } catch (e) {}
       var d = new Date(), m = d.getMonth();
       // Options > Holiday skins: Off lasts only until the holiday season it was turned off for ends (Nov 1 after
       // Halloween, Jan 1 after Christmas / New Year); then the switch turns itself back on.
@@ -48,10 +52,10 @@
     var s = season(), c = document.documentElement.classList;
     if (s === 'halloween') {
       c.add('hw');
-      document.write('<link rel="stylesheet" href="halloween.css?v=4.04"><script src="halloween.js?v=4.04"><\/script><script src="spider.js?v=4.04"><\/script>');
+      document.write('<link rel="stylesheet" href="halloween.css?v=4.06"><script src="halloween.js?v=4.06"><\/script><script src="spider.js?v=4.06"><\/script>');
     } else if (s === 'christmas' || s === 'newyear') {
       c.add('xm'); if (s === 'newyear') c.add('ny');
-      document.write('<link rel="stylesheet" href="christmas.css?v=4.04"><script src="christmas.js?v=4.04"><\/script><script src="gingerbread.js?v=4.04"><\/script>');
+      document.write('<link rel="stylesheet" href="christmas.css?v=4.06"><script src="christmas.js?v=4.06"><\/script><script src="gingerbread.js?v=4.06"><\/script>');
     }
     // An app left open across a season change (Oct 1, Nov 1, Dec 1, Dec 26, Jan 1) switches skin when it is next opened.
     // Also checked every minute, so an app left open on screen over midnight changes skin too.
@@ -173,7 +177,7 @@
 </footer>
 
 <dialog id="sheet" class="sheet">
-  <form method="dialog" class="sheet-head"><div class="sh-t"><div class="sh-line"><h2 id="sheetTitle"></h2><button type="button" id="sheetCopy" class="copybtn" hidden>Copy</button><label id="sheetHoliday" class="hol-sw" title="Holiday skins: Halloween in October, Christmas in December" hidden><input type="checkbox" id="holidayChk" role="switch" aria-label="Holiday skins"><span class="hol-tr"></span><span class="hol-lb">Holiday</span></label><button type="button" id="sheetGuide" class="copybtn" hidden></button></div><p id="sheetSub" hidden></p></div><div id="sheetLog" class="sh-log" hidden><button type="button" id="logLast" class="copybtn log-last" title="See every date you photographed this target" hidden></button><button type="button" id="logBtn" class="copybtn log-btn" title="Log a photo of this target" aria-label="Log a photo of this target"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg><span class="lb-t">Log photo</span></button></div><button class="ibtn sh-x" aria-label="Close" title="Close">✕</button></form>
+  <form method="dialog" class="sheet-head"><div class="sh-t"><div class="sh-line"><h2 id="sheetTitle"></h2><button type="button" id="sheetCopy" class="copybtn" hidden>Copy</button><label id="sheetHoliday" class="hol-sw" title="Holiday skins: Halloween in October, Christmas in December" hidden><input type="checkbox" id="holidayChk" role="switch" aria-label="Holiday skins"><span class="hol-tr"></span><span class="hol-lb">Holiday</span></label><select id="skinSel" class="skin-sel" title="Skin: Auto follows the date, or pick one to wear all year" aria-label="Skin" hidden><option value="auto">Auto</option><option value="normal">Normal</option><option value="halloween">Halloween</option><option value="christmas">Christmas</option><option value="newyear">New Year</option></select><button type="button" id="sheetGuide" class="copybtn" hidden></button></div><p id="sheetSub" hidden></p></div><div id="sheetLog" class="sh-log" hidden><button type="button" id="logLast" class="copybtn log-last" title="See every date you photographed this target" hidden></button><button type="button" id="logBtn" class="copybtn log-btn" title="Log a photo of this target" aria-label="Log a photo of this target"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg><span class="lb-t">Log photo</span></button></div><button class="ibtn sh-x" aria-label="Close" title="Close">✕</button></form>
   <div id="sheetBody"></div>
 </dialog>
 
@@ -183,8 +187,8 @@
 </dialog>
 
 <script src="astronomy.browser.min.js"></script>
-<script src="guide.js?v=4.04"></script>
-<script src="app.js?v=4.04"></script>
-<script src="ant.js?v=4.04"></script>
+<script src="guide.js?v=4.06"></script>
+<script src="app.js?v=4.06"></script>
+<script src="ant.js?v=4.06"></script>
 </body>
 </html>
